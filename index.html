@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Divya 🎉</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #0f172a, #000000);
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    canvas { position: fixed; top:0; left:0; z-index:-1; }
+
+    .page { display:none; }
+    .page.active { display:block; }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen text-white px-4">
+
+<canvas id="fw"></canvas>
+
+<div class="bg-white/10 backdrop-blur-xl p-6 rounded-3xl shadow-2xl max-w-md w-full text-center">
+  <!-- Profile Photo -->
+  <img src="divya.JPG" alt="Divya" class="w-32 h-32 mx-auto rounded-full border-4 border-pink-500 shadow-lg mb-4 object-cover" />
+
+  <h1 class="text-3xl font-bold mb-2">🎉 Happy Birthday, Divya 🎂</h1>
+  <p class="text-sm text-gray-300 mb-4">Swipe left or right to see messages 💖</p>
+
+  <!-- Pages -->
+  <div id="pages" class="relative h-40 flex items-center justify-center">
+    <div class="page active text-lg font-semibold">Divya, you are not just my best friend, you are family 💕</div>
+    <div class="page text-lg font-semibold">Thanks for always listening to my nonsense and still staying 😌</div>
+    <div class="page text-lg font-semibold">You deserve all happiness in this world 🌍✨</div>
+    <div class="page text-lg font-semibold">Never forget how amazing, kind and strong you are 💪💖</div>
+    <div class="page text-lg font-semibold">Happy Birthday bestie 🎂 Love you tons 🫶</div>
+  </div>
+
+  <!-- Buttons -->
+  <div class="flex justify-between mt-4">
+    <button onclick="prevPage()" class="px-4 py-2 bg-gray-800 rounded-xl">⬅️</button>
+    <button onclick="nextPage()" class="px-4 py-2 bg-pink-600 rounded-xl">➡️</button>
+  </div>
+
+  <p class="text-xs text-gray-400 mt-4">Made with ❤️ by Yash</p>
+</div>
+
+<script>
+// -------- Swipe Pages --------
+const pages = document.querySelectorAll('.page');
+let pageIndex = 0;
+
+function showPage() {
+  pages.forEach((p,i)=>p.classList.toggle('active', i===pageIndex));
+}
+function nextPage(){ pageIndex = (pageIndex+1)%pages.length; showPage(); burstText(); }
+function prevPage(){ pageIndex = (pageIndex-1+pages.length)%pages.length; showPage(); burstText(); }
+
+// Swipe detection
+let startX = 0;
+document.addEventListener('touchstart', e=> startX = e.touches[0].clientX);
+document.addEventListener('touchend', e=>{
+  let diff = e.changedTouches[0].clientX - startX;
+  if(diff > 50) prevPage();
+  if(diff < -50) nextPage();
+});
+
+// -------- Fireworks (Flower Style) --------
+const canvas = document.getElementById('fw');
+const ctx = canvas.getContext('2d');
+function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+resize(); window.onresize = resize;
+
+let particles = [];
+
+function flowerFirework(x,y){
+  for(let i=0;i<40;i++){
+    let angle = (Math.PI*2/40)*i;
+    particles.push({
+      x,y,
+      vx: Math.cos(angle)* (2+Math.random()*2),
+      vy: Math.sin(angle)* (2+Math.random()*2),
+      life: 80,
+      color: `hsl(${Math.random()*360},100%,60%)`
+    });
+  }
+}
+
+function burstText(){
+  const x = Math.random()*canvas.width;
+  const y = Math.random()*canvas.height/2;
+  flowerFirework(x,y);
+  ctx.font = '40px sans-serif';
+  ctx.fillStyle = 'pink';
+  ctx.fillText('Happy Birthday 🎉', x-150, y);
+}
+
+function loop(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,i)=>{
+    p.x+=p.vx; p.y+=p.vy; p.life--;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x,p.y,3,3);
+    if(p.life<=0) particles.splice(i,1);
+  });
+  requestAnimationFrame(loop);
+}
+loop();
+
+// Auto fireworks
+setInterval(()=> flowerFirework(Math.random()*canvas.width, Math.random()*canvas.height/2), 2000);
+</script>
+
+</body>
+</html>
