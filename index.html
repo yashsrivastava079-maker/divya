@@ -12,10 +12,32 @@
       touch-action: pan-y;
     }
 
-    canvas { position: fixed; top:0; left:0; z-index:-1; }
+    /* Hearts */
+    .heart {
+      position: fixed;
+      color: pink;
+      font-size: 20px;
+      animation: floatUp 6s linear forwards;
+      opacity: 0.8;
+    }
+    @keyframes floatUp {
+      from { transform: translateY(100vh); opacity: 1; }
+      to { transform: translateY(-10vh); opacity: 0; }
+    }
 
+    /* Pages */
     .page { display:none; }
     .page.active { display:block; }
+
+    /* Typing effect */
+    .typing::after {
+      content: '|';
+      animation: blink 1s infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* Fireworks canvas */
+    canvas { position: fixed; top:0; left:0; z-index:-1; }
   </style>
 </head>
 <body class="flex items-center justify-center min-h-screen text-white px-4">
@@ -27,15 +49,36 @@
   <img src="divya.jpg" alt="Divya" class="w-32 h-32 mx-auto rounded-full border-4 border-pink-500 shadow-lg mb-4 object-cover" />
 
   <h1 class="text-3xl font-bold mb-2">🎉 Happy Birthday, Divya 🎂</h1>
-  <p class="text-sm text-gray-300 mb-4">Swipe left or right to see messages 💖</p>
+  <p class="text-sm text-gray-300 mb-4">Swipe left or right 💖</p>
 
   <!-- Pages -->
-  <div id="pages" class="relative h-40 flex items-center justify-center">
-    <div class="page active text-lg font-semibold">Divya, you are not just my best friend, you are family 💕</div>
-    <div class="page text-lg font-semibold">Thanks for always listening to my nonsense and still staying 😌</div>
+  <div id="pages" class="relative h-48 flex items-center justify-center text-center">
+
+    <!-- Page 1 -->
+    <div class="page active text-lg font-semibold typing" id="page1"></div>
+
+    <!-- Page 2 Gallery -->
+    <div class="page text-center">
+      <p class="text-lg font-semibold mb-2">Your cutest memories 📸</p>
+      <div class="flex gap-2 overflow-x-auto">
+        <img src="divya.jpg" class="w-32 h-32 rounded-xl object-cover" />
+        <img src="divya.jpg" class="w-32 h-32 rounded-xl object-cover" />
+        <img src="divya.jpg" class="w-32 h-32 rounded-xl object-cover" />
+      </div>
+    </div>
+
+    <!-- Page 3 Message -->
+    <div class="page text-lg font-semibold">You are not just my best friend, you are family 💕</div>
+
+    <!-- Page 4 Message -->
+    <div class="page text-lg font-semibold">Thanks for always listening to my nonsense 😌</div>
+
+    <!-- Page 5 Message -->
     <div class="page text-lg font-semibold">You deserve all happiness in this world 🌍✨</div>
-    <div class="page text-lg font-semibold">Never forget how amazing, kind and strong you are 💪💖</div>
-    <div class="page text-lg font-semibold">Happy Birthday bestie 🎂 Love you tons 🫶</div>
+
+    <!-- Final Page (Ending) -->
+    <div class="page text-xl font-bold text-pink-400">🎁 That’s all… but you’ll always be special to me, Divya 💖</div>
+
   </div>
 
   <!-- Buttons -->
@@ -48,15 +91,12 @@
 </div>
 
 <script>
-// -------- Swipe Pages --------
+// Pages logic (NO LOOP)
 const pages = document.querySelectorAll('.page');
 let pageIndex = 0;
-
-function showPage() {
-  pages.forEach((p,i)=>p.classList.toggle('active', i===pageIndex));
-}
-function nextPage(){ pageIndex = (pageIndex+1)%pages.length; showPage(); burstText(); }
-function prevPage(){ pageIndex = (pageIndex-1+pages.length)%pages.length; showPage(); burstText(); }
+function showPage(){ pages.forEach((p,i)=>p.classList.toggle('active', i===pageIndex)); }
+function nextPage(){ if(pageIndex < pages.length-1){ pageIndex++; showPage(); burst(); } }
+function prevPage(){ if(pageIndex > 0){ pageIndex--; showPage(); burst(); } }
 
 // Swipe detection
 let startX = 0;
@@ -67,52 +107,54 @@ document.addEventListener('touchend', e=>{
   if(diff < -50) nextPage();
 });
 
-// -------- Fireworks (Flower Style) --------
+// Typing text for first page
+const text = "Divya, you are the strongest, cutest and most annoying best friend ever 💖";
+let i=0;
+function type(){
+  if(i < text.length){
+    document.getElementById('page1').innerText += text.charAt(i);
+    i++;
+    setTimeout(type, 60);
+  }
+}
+type();
+
+// Hearts animation
+function spawnHeart(){
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.innerText = '❤';
+  h.style.left = Math.random()*100 + 'vw';
+  h.style.fontSize = (16+Math.random()*24)+'px';
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+}
+setInterval(spawnHeart, 800);
+
+// Fireworks
 const canvas = document.getElementById('fw');
 const ctx = canvas.getContext('2d');
 function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
 resize(); window.onresize = resize;
-
-let particles = [];
-
-function flowerFirework(x,y){
-  for(let i=0;i<40;i++){
-    let angle = (Math.PI*2/40)*i;
-    particles.push({
-      x,y,
-      vx: Math.cos(angle)* (2+Math.random()*2),
-      vy: Math.sin(angle)* (2+Math.random()*2),
-      life: 80,
-      color: `hsl(${Math.random()*360},100%,60%)`
-    });
+let particles=[];
+function flower(x,y){
+  for(let i=0;i<50;i++){
+    let a = (Math.PI*2/50)*i;
+    particles.push({x,y,vx:Math.cos(a)*3,vy:Math.sin(a)*3,life:80,color:`hsl(${Math.random()*360},100%,60%)`});
   }
 }
-
-function burstText(){
-  const x = Math.random()*canvas.width;
-  const y = Math.random()*canvas.height/2;
-  flowerFirework(x,y);
-  ctx.font = '40px sans-serif';
-  ctx.fillStyle = 'pink';
-  ctx.fillText('Happy Birthday 🎉', x-150, y);
-}
-
+function burst(){ flower(Math.random()*canvas.width, Math.random()*canvas.height/2); }
 function loop(){
   ctx.clearRect(0,0,canvas.width,canvas.height);
   particles.forEach((p,i)=>{
-    p.x+=p.vx; p.y+=p.vy; p.life--;
-    ctx.fillStyle = p.color;
-    ctx.fillRect(p.x,p.y,3,3);
+    p.x+=p.vx; p.y+=p.vy; p.life--; ctx.fillStyle=p.color; ctx.fillRect(p.x,p.y,3,3);
     if(p.life<=0) particles.splice(i,1);
   });
   requestAnimationFrame(loop);
 }
 loop();
-
-// Auto fireworks
-setInterval(()=> flowerFirework(Math.random()*canvas.width, Math.random()*canvas.height/2), 2000);
+setInterval(()=> flower(Math.random()*canvas.width, Math.random()*canvas.height/2), 2500);
 </script>
 
 </body>
 </html>
-
